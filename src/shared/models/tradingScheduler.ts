@@ -1552,30 +1552,47 @@ export class TradingScheduler {
       const cookies = Object.entries(cookieMap).map(([k, v]) => `${k}=${v}`).join('; ');
 
       // Step 2: Fetch all indices concurrently for exact point-in-time snapshot
-      console.log(`AlgoEngine Scheduler: Fetching 31 indices concurrently from NSE...`);
-      const fetchPromises = INDICES.map(async (indexName) => {
-        try {
-          const url = `https://www.nseindia.in/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol=${encodeURIComponent(indexName)}`;
-          const r = await httpGet(url, {
-            'User-Agent': UA, 'Accept': 'application/json, text/plain, */*',
-            'Accept-Encoding': 'gzip, deflate, br', 'Accept-Language': 'en-US,en;q=0.9',
-            'Referer': 'https://www.nseindia.in/market-data/live-equity-market',
-            'Cookie': cookies, 'Sec-Fetch-Dest': 'empty', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Site': 'same-origin',
-          });
-          if (r.status === 200) {
-            const d = JSON.parse(r.body);
-            return { indexName, data: d?.data?.data || [] };
-          }
-        } catch {}
-        return { indexName, data: [] };
-      });
+      const fetchAllIndices = async () => {
+        return Promise.all(
+          INDICES.map(async (indexName) => {
+            try {
+              const url = `https://www.nseindia.in/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol=${encodeURIComponent(indexName)}`;
+              const r = await httpGet(url, {
+                'User-Agent': UA, 'Accept': 'application/json, text/plain, */*',
+                'Accept-Encoding': 'gzip, deflate, br', 'Accept-Language': 'en-US,en;q=0.9',
+                'Referer': 'https://www.nseindia.in/market-data/live-equity-market',
+                'Cookie': cookies, 'Sec-Fetch-Dest': 'empty', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Site': 'same-origin',
+              });
+              if (r.status === 200) {
+                const d = JSON.parse(r.body);
+                return { indexName, data: d?.data?.data || [] };
+              }
+            } catch {}
+            return { indexName, data: [] };
+          })
+        );
+      };
 
-      const results = await Promise.all(fetchPromises);
+      console.log(`AlgoEngine Scheduler: Fetching 31 indices concurrently from NSE...`);
+      let results = await fetchAllIndices();
+
+      // If at 09:16 (or early market open) broad indices like NIFTY 500 have <= 1 item (only index header, no constituents yet),
+      // wait 15 seconds and retry up to 3 times to allow NSE constituent stream to finish loading.
+      let n500 = results.find(r => r.indexName === 'NIFTY 500');
+      let retryAttempts = 1;
+      while ((!n500 || n500.data.length <= 1) && retryAttempts <= 3) {
+        console.log(`AlgoEngine Scheduler: NIFTY 500 has only ${n500?.data?.length || 0} items at ${timeStr}. Waiting 15s for NSE constituent stream (attempt ${retryAttempts}/3)...`);
+        await new Promise(res => setTimeout(res, 15000));
+        results = await fetchAllIndices();
+        n500 = results.find(r => r.indexName === 'NIFTY 500');
+        retryAttempts++;
+      }
 
       // Step 3: Save to DB sequentially to avoid DB connection spikes
       let saved = 0, failed = 0;
       for (const { indexName, data } of results) {
-        if (data.length > 0) {
+        // Constituents must be > 1 (length === 1 is just the index header, not stocks)
+        if (data.length > 1) {
           try {
             await prisma.marketWatchSnapshot.upsert({
               where: { indexName_date_timeSlot: { indexName, date: formattedDate, timeSlot: timeStr } },

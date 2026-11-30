@@ -88,19 +88,33 @@ async function getCookies(): Promise<string> {
 
 async function fetchIndexData(symbol: string, cookies: string): Promise<any[] | null> {
   const url = `https://www.nseindia.in/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol=${encodeURIComponent(symbol)}`;
-  try {
-    const r = await httpGet(url, {
-      'User-Agent': UA, 'Accept': 'application/json, text/plain, */*',
-      'Accept-Encoding': 'gzip, deflate, br', 'Accept-Language': 'en-US,en;q=0.9',
-      'Referer': 'https://www.nseindia.in/market-data/live-equity-market',
-      'Cookie': cookies, 'Sec-Fetch-Dest': 'empty', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Site': 'same-origin',
-    });
-    if (r.status !== 200) return null;
-    const d = JSON.parse(r.body);
-    return d?.data?.data || [];
-  } catch {
-    return null;
+  const doFetch = async () => {
+    try {
+      const r = await httpGet(url, {
+        'User-Agent': UA, 'Accept': 'application/json, text/plain, */*',
+        'Accept-Encoding': 'gzip, deflate, br', 'Accept-Language': 'en-US,en;q=0.9',
+        'Referer': 'https://www.nseindia.in/market-data/live-equity-market',
+        'Cookie': cookies, 'Sec-Fetch-Dest': 'empty', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Site': 'same-origin',
+      });
+      if (r.status !== 200) return null;
+      const d = JSON.parse(r.body);
+      return d?.data?.data || [];
+    } catch {
+      return null;
+    }
+  };
+
+  let res = await doFetch();
+  // If only 1 item returned (index header only, no constituent stocks loaded yet by NSE), retry after 10s
+  if (res && res.length === 1 && (symbol === 'NIFTY 500' || symbol === 'NIFTY 50' || symbol === 'NIFTY 100')) {
+    console.log(`[MarketWatch Cron] ${symbol} returned only index header (${res.length} item). Waiting 10s for NSE to populate constituents...`);
+    await sleep(10000);
+    const retryRes = await doFetch();
+    if (retryRes && retryRes.length > 1) {
+      res = retryRes;
+    }
   }
+  return res;
 }
 
 function sleep(ms: number) { return new Promise(r => setTimeout(r, ms)); }
@@ -149,7 +163,8 @@ export async function GET(request: NextRequest) {
 
     for (const indexName of SNAPSHOT_INDICES) {
       const data = await fetchIndexData(indexName, cookies);
-      if (data && data.length > 0) {
+      // Constituents must be > 1 (length === 1 is just the index header, not actual constituent stocks)
+      if (data && data.length > 1) {
         try {
           await prisma.marketWatchSnapshot.upsert({
             where: { indexName_date_timeSlot: { indexName, date: dateStr, timeSlot } },

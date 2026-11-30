@@ -72,7 +72,8 @@ export default function MarketWatchPage() {
               const times = d.data[targetDate] || [];
               setHistoryDate(targetDate);
               if (times.length > 0 && !times.includes(historyTime)) {
-                setHistoryTime(times[0]);
+                const preferredTime = times.includes('09:20') ? '09:20' : times[0];
+                setHistoryTime(preferredTime);
               }
             } else {
               setHistoryDate('');
