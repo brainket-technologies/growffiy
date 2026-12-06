@@ -155,3 +155,52 @@ export async function GET(request: Request) {
     );
   }
 }
+
+export async function PATCH(request: Request) {
+  try {
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Missing or invalid token format' },
+        { status: 401 }
+      );
+    }
+
+    const token = authHeader.split(' ')[1];
+    let decoded: any;
+    try {
+      decoded = jwt.verify(token, JWT_SECRET);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Invalid token' },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+    const rawMobile = typeof body.mobile === 'string' ? body.mobile.trim().replace(/\s+/g, '') : '';
+    if (rawMobile && !/^[6-9]\d{9}$/.test(rawMobile)) {
+      return NextResponse.json(
+        { success: false, error: 'Please enter a valid 10-digit Indian mobile number' },
+        { status: 400 }
+      );
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: decoded.id },
+      data: { mobile: rawMobile || null },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: 'Mobile number updated successfully',
+      mobile: updatedUser.mobile,
+    });
+  } catch (error: any) {
+    console.error('Profile mobile update error:', error);
+    return NextResponse.json(
+      { success: false, error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

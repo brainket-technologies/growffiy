@@ -39,6 +39,7 @@ export default function ClientProfilePage() {
   // Form State
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [mobile, setMobile] = useState('');
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
   const [zerodhaClientId, setZerodhaClientId] = useState('');
@@ -117,6 +118,7 @@ export default function ClientProfilePage() {
           setClient(c);
           setName(c.user?.name || c.name || '');
           setEmail(c.user?.email || c.email || '');
+          setMobile(c.user?.mobile || c.mobile || '');
           setUserId(c.user?.userId || c.userId || '');
           setPassword(c.user?.password || '');
           setZerodhaClientId(c.zerodhaClientId || '');
@@ -139,6 +141,7 @@ export default function ClientProfilePage() {
           setClient(matchedClient);
           setName(matchedClient.user?.name || matchedClient.name || '');
           setEmail(matchedClient.user?.email || matchedClient.email || '');
+          setMobile(matchedClient.user?.mobile || matchedClient.mobile || '');
           setUserId(matchedClient.user?.userId || matchedClient.userId || '');
           setPassword(matchedClient.user?.password || '');
           setZerodhaClientId(matchedClient.zerodhaClientId || '');
@@ -553,9 +556,14 @@ export default function ClientProfilePage() {
               <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-heading)', fontFamily: 'var(--font-title)', marginBottom: '2px' }}>
                 {name || 'Client Profile'}
               </h3>
-              <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '18px', wordBreak: 'break-all' }}>
+              <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: mobile ? '4px' : '18px', wordBreak: 'break-all' }}>
                 {email || 'No email configured'}
               </p>
+              {mobile && (
+                <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '18px' }}>
+                  📱 {mobile}
+                </p>
+              )}
               
               <div style={{ width: '100%', height: '1px', backgroundColor: 'var(--border-light)', marginBottom: '18px' }} />
 
