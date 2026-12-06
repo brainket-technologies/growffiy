@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Clock, AlertTriangle, CheckCircle2, RefreshCw, Search, ExternalLink } from 'lucide-react';
 import { Card } from '@/shared/components/views/Card';
+import { StatCard } from '@/shared/components/views/StatCard';
+import { Button } from '@/shared/components/views/Button';
 
 interface ExpiringItem {
   subscriptionId: string;
@@ -80,55 +82,25 @@ export default function ExpiringClientsPage() {
               Clients whose subscription expires within 7 days or has already expired.
             </p>
           </div>
-          <button
-            onClick={fetchData}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 16px',
-              borderRadius: '10px',
-              border: '1px solid var(--border)',
-              backgroundColor: 'var(--surface)',
-              color: 'var(--text-heading)',
-              fontWeight: 600,
-              fontSize: '13px',
-              cursor: 'pointer',
-            }}
-          >
+          <Button variant="secondary" onClick={fetchData} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <RefreshCw size={15} /> Refresh
-          </button>
+          </Button>
         </div>
 
         {/* Summary Cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-          <Card style={{ padding: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ padding: '10px', borderRadius: '12px', background: '#fef3c7', color: '#d97706' }}>
-                <Clock size={22} />
-              </div>
-              <div>
-                <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                  Expiring Soon (≤7 Days)
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 800, color: '#d97706' }}>{counts.expiringSoon}</div>
-              </div>
-            </div>
-          </Card>
-
-          <Card style={{ padding: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ padding: '10px', borderRadius: '12px', background: '#fee2e2', color: '#dc2626' }}>
-                <AlertTriangle size={22} />
-              </div>
-              <div>
-                <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                  Already Expired
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 800, color: '#dc2626' }}>{counts.expired}</div>
-              </div>
-            </div>
-          </Card>
+          <StatCard
+            title="Expiring Soon (≤7 Days)"
+            value={counts.expiringSoon}
+            subtitle="Requires renewal follow-up"
+            icon={<Clock size={22} color="#d97706" />}
+          />
+          <StatCard
+            title="Already Expired"
+            value={counts.expired}
+            subtitle="Inactive / overdue plans"
+            icon={<AlertTriangle size={22} color="#dc2626" />}
+          />
         </div>
 
         {/* Filter & Search */}
