@@ -81,6 +81,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const { 
       name, 
       email, 
+      mobile,
       userId, 
       password, 
       zerodhaClientId, 
@@ -140,6 +141,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
        const userDataToUpdate: any = {
          name: name !== undefined ? name : undefined,
          email: email !== undefined ? email : undefined,
+         mobile: mobile !== undefined ? (mobile ? String(mobile).trim() : null) : undefined,
          userId: userId !== undefined ? userId : undefined,
        };
        if (finalPassword) {

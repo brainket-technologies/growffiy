@@ -213,6 +213,7 @@ export default function ClientProfilePage() {
       const success = await updateClient(client.id, {
         name,
         email,
+        mobile,
         userId,
         password,
         zerodhaClientId,
@@ -724,6 +725,20 @@ export default function ClientProfilePage() {
                       className="premium-input"
                       style={{ backgroundColor: 'var(--surface)', cursor: 'default', color: 'var(--text-heading)' }}
                       title="Managed by Admin"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Mobile Number</label>
+                  <div className="premium-input-wrapper">
+                    <User size={15} className="premium-input-icon" />
+                    <input 
+                      type="tel" 
+                      value={mobile} 
+                      onChange={(e) => setMobile(e.target.value)} 
+                      placeholder="10-digit Mobile Number"
+                      className="premium-input"
                     />
                   </div>
                 </div>
