@@ -195,6 +195,7 @@ export default function ClientsPage() {
   // Add Form State
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [mobile, setMobile] = useState('');
   const [zerodhaClientId, setZerodhaClientId] = useState('');
   const [zerodhaApiKey, setZerodhaApiKey] = useState('');
   const [zerodhaApiSecret, setZerodhaApiSecret] = useState('');
@@ -259,6 +260,7 @@ export default function ClientsPage() {
     const result = await addClient({
       name,
       email,
+      mobile,
       zerodhaClientId,
       zerodhaApiKey,
       zerodhaApiSecret,
@@ -299,6 +301,7 @@ export default function ClientsPage() {
     const filtered = clients.filter(client => {
       const nameStr = (client.user?.name || client.name || '').toLowerCase();
       const emailStr = (client.user?.email || client.email || '').toLowerCase();
+      const mobileStr = (client.user?.mobile || client.mobile || '').toLowerCase();
       const idStr = (client.zerodhaClientId || '').toLowerCase();
       const capitalStr = String(client.capital);
       const query = searchQuery.toLowerCase();
@@ -306,6 +309,7 @@ export default function ClientsPage() {
       const matchesSearch = 
         nameStr.includes(query) || 
         emailStr.includes(query) || 
+        mobileStr.includes(query) ||
         idStr.includes(query) || 
         capitalStr.includes(query);
       
@@ -1036,6 +1040,17 @@ export default function ClientsPage() {
               readOnly={!focusedFields['email']}
               onFocus={() => setFocusedFields(prev => ({ ...prev, email: true }))}
               onBlur={() => setFocusedFields(prev => ({ ...prev, email: false }))}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Mobile Number</label>
+            <input
+              type="tel"
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              placeholder="Enter 10-digit Mobile Number"
+              autoComplete="off"
             />
           </div>
 
