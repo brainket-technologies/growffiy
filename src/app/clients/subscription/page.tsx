@@ -436,8 +436,32 @@ export default function ClientSubscriptionPlans() {
           const investmentRange = investmentFeature
             ? investmentFeature.replace(/^[Ii][Nn][Vv][Ee][Ss][Tt][Mm][Ee][Nn][Tt]:\s*/, '').trim()
             : null;
+          const origPriceFeature = Array.isArray(plan.features)
+            ? plan.features.find((f: string) => typeof f === 'string' && f.toLowerCase().startsWith('original_price:'))
+            : null;
+          const originalPrice = origPriceFeature
+            ? Number(origPriceFeature.replace(/^original_price:\s*/i, '').trim())
+            : null;
+          const discountFeature = Array.isArray(plan.features)
+            ? plan.features.find((f: string) => typeof f === 'string' && f.toLowerCase().startsWith('discount:'))
+            : null;
+          const discountBadge = discountFeature
+            ? discountFeature.replace(/^discount:\s*/i, '').trim()
+            : null;
+          const badgeFeature = Array.isArray(plan.features)
+            ? plan.features.find((f: string) => typeof f === 'string' && f.toLowerCase().startsWith('badge:'))
+            : null;
+          const customBadge = badgeFeature
+            ? badgeFeature.replace(/^badge:\s*/i, '').trim()
+            : null;
           const cleanFeatures = Array.isArray(plan.features)
-            ? plan.features.filter((f: string) => typeof f === 'string' && !f.toLowerCase().startsWith('investment:'))
+            ? plan.features.filter((f: string) =>
+                typeof f === 'string' &&
+                !f.toLowerCase().startsWith('investment:') &&
+                !f.toLowerCase().startsWith('original_price:') &&
+                !f.toLowerCase().startsWith('discount:') &&
+                !f.toLowerCase().startsWith('badge:')
+              )
             : [];
 
           return (
@@ -447,7 +471,7 @@ export default function ClientSubscriptionPlans() {
                   <h3 style={{ fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-title)', color: 'var(--text-heading)', letterSpacing: '-0.5px' }}>
                     {plan.name}
                   </h3>
-                  {isFeatured && (
+                  {(isFeatured || customBadge) && (
                     <span style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -461,10 +485,31 @@ export default function ClientSubscriptionPlans() {
                       textTransform: 'uppercase',
                       letterSpacing: '0.5px'
                     }}>
-                      <Sparkles size={11} fill="currentColor" /> Best Value
+                      <Sparkles size={11} fill="currentColor" /> {customBadge || 'Best Value'}
                     </span>
                   )}
                 </div>
+
+                {originalPrice && !isNaN(originalPrice) && originalPrice > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '16px', fontWeight: 600, color: '#94a3b8', textDecoration: 'line-through' }}>
+                      ₹{originalPrice.toLocaleString('en-IN')}
+                    </span>
+                    {discountBadge && (
+                      <span style={{
+                        background: 'linear-gradient(135deg, #dc2626, #ef4444)',
+                        color: '#ffffff',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        padding: '3px 9px',
+                        borderRadius: '9999px',
+                        letterSpacing: '0.4px',
+                      }}>
+                        {discountBadge}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: investmentRange ? '12px' : '18px' }}>
                   <span style={{ fontSize: '42px', fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-1.5px' }}>
