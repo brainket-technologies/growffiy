@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Users,
+  Clock,
   LineChart,
   BarChart2,
   Activity,
@@ -66,6 +67,7 @@ const adminGroups: MenuGroup[] = [
     label: 'Management',
     items: [
       { name: 'Clients', path: '/admin/clients', icon: Users, badge: 12 },
+      { name: 'Expiring Plans', path: '/admin/expiring-clients', icon: Clock },
       { name: 'KYC Requests', path: '/admin/kyc-requests', icon: ShieldCheck },
       { name: 'Subscription Plans', path: '/admin/plans', icon: CreditCard },
       { name: 'Enquiries', path: '/admin/enquiries', icon: MessageSquare },
