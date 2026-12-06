@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Clock, AlertTriangle, CheckCircle2, RefreshCw, Search, ExternalLink } from 'lucide-react';
+import { Clock, AlertTriangle, CheckCircle2, RefreshCw, Search, Eye, ArrowUpDown } from 'lucide-react';
 import { Card } from '@/shared/components/views/Card';
 import { StatCard } from '@/shared/components/views/StatCard';
 import { Button } from '@/shared/components/views/Button';
@@ -29,6 +29,17 @@ export default function ExpiringClientsPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'expiring_soon' | 'expired'>('all');
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'name' | 'planName' | 'endDate' | 'diffDays'>('endDate');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+
+  const handleSort = (col: 'name' | 'planName' | 'endDate' | 'diffDays') => {
+    if (sortBy === col) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(col);
+      setSortDir('asc');
+    }
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -50,18 +61,26 @@ export default function ExpiringClientsPage() {
     fetchData();
   }, []);
 
-  const filtered = items.filter((item) => {
-    if (filter !== 'all' && item.category !== filter) return false;
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      (item.name || '').toLowerCase().includes(q) ||
-      (item.email || '').toLowerCase().includes(q) ||
-      (item.mobile || '').toLowerCase().includes(q) ||
-      (item.planName || '').toLowerCase().includes(q) ||
-      (item.zerodhaClientId || '').toLowerCase().includes(q)
-    );
-  });
+  const filtered = items
+    .filter((item) => {
+      if (filter !== 'all' && item.category !== filter) return false;
+      if (!search.trim()) return true;
+      const q = search.toLowerCase();
+      return (
+        (item.name || '').toLowerCase().includes(q) ||
+        (item.email || '').toLowerCase().includes(q) ||
+        (item.mobile || '').toLowerCase().includes(q) ||
+        (item.planName || '').toLowerCase().includes(q) ||
+        (item.zerodhaClientId || '').toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      const mul = sortDir === 'asc' ? 1 : -1;
+      if (sortBy === 'name') return a.name.localeCompare(b.name) * mul;
+      if (sortBy === 'planName') return a.planName.localeCompare(b.planName) * mul;
+      if (sortBy === 'diffDays') return (a.diffDays - b.diffDays) * mul;
+      return (new Date(a.endDate).getTime() - new Date(b.endDate).getTime()) * mul;
+    });
 
   const formatExpiryLabel = (diffDays: number) => {
     if (diffDays === 0) return 'Expires Today';
@@ -165,11 +184,19 @@ export default function ExpiringClientsPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)', textAlign: 'left', color: 'var(--text-muted)', fontSize: '12px', textTransform: 'uppercase' }}>
-                    <th style={{ padding: '12px 10px' }}>Client</th>
+                    <th onClick={() => handleSort('name')} style={{ padding: '12px 10px', cursor: 'pointer', userSelect: 'none' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Client <ArrowUpDown size={12} /></span>
+                    </th>
                     <th style={{ padding: '12px 10px' }}>Contact</th>
-                    <th style={{ padding: '12px 10px' }}>Plan</th>
-                    <th style={{ padding: '12px 10px' }}>Expiry Date</th>
-                    <th style={{ padding: '12px 10px' }}>Status</th>
+                    <th onClick={() => handleSort('planName')} style={{ padding: '12px 10px', cursor: 'pointer', userSelect: 'none' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Plan <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th onClick={() => handleSort('endDate')} style={{ padding: '12px 10px', cursor: 'pointer', userSelect: 'none' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Expiry Date <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th onClick={() => handleSort('diffDays')} style={{ padding: '12px 10px', cursor: 'pointer', userSelect: 'none' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Status <ArrowUpDown size={12} /></span>
+                    </th>
                     <th style={{ padding: '12px 10px', textAlign: 'right' }}>Action</th>
                   </tr>
                 </thead>
@@ -221,20 +248,19 @@ export default function ExpiringClientsPage() {
                           {item.clientId ? (
                             <Link
                               href={`/admin/clients/${item.clientId}`}
+                              title="View Client"
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '5px',
-                                padding: '6px 12px',
+                                justifyContent: 'center',
+                                width: '32px',
+                                height: '32px',
                                 borderRadius: '8px',
-                                backgroundColor: 'var(--primary)',
-                                color: '#ffffff',
-                                fontSize: '12px',
-                                fontWeight: 600,
+                                color: 'var(--primary)',
                                 textDecoration: 'none',
                               }}
                             >
-                              View <ExternalLink size={12} />
+                              <Eye size={17} />
                             </Link>
                           ) : (
                             <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>—</span>
