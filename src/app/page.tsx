@@ -369,22 +369,47 @@ export default function GrowffiLanding() {
               let tag = isPro ? 'Most Popular' : isEnterprise ? 'Best Value' : 'Standard Access';
               let displayFeatures = p.features;
               let investmentRange: string | null = null;
+              let originalPrice: number | null = null;
+              let discountBadge: string | null = null;
+              let customBadge: string | null = null;
 
               if (Array.isArray(p.features)) {
                 const investmentFeature = p.features.find((f: string) => typeof f === 'string' && f.toLowerCase().startsWith('investment:'));
                 if (investmentFeature) {
                   investmentRange = investmentFeature.replace(/^[Ii][Nn][Vv][Ee][Ss][Tt][Mm][Ee][Nn][Tt]:\s*/, '').trim();
-                  displayFeatures = p.features.filter((f: string) => typeof f === 'string' && !f.toLowerCase().startsWith('investment:'));
                 }
+                const origPriceFeature = p.features.find((f: string) => typeof f === 'string' && f.toLowerCase().startsWith('original_price:'));
+                if (origPriceFeature) {
+                  const parsed = Number(origPriceFeature.replace(/^original_price:\s*/i, '').trim());
+                  if (!isNaN(parsed) && parsed > 0) originalPrice = parsed;
+                }
+                const discountFeature = p.features.find((f: string) => typeof f === 'string' && f.toLowerCase().startsWith('discount:'));
+                if (discountFeature) {
+                  discountBadge = discountFeature.replace(/^discount:\s*/i, '').trim();
+                }
+                const badgeFeature = p.features.find((f: string) => typeof f === 'string' && f.toLowerCase().startsWith('badge:'));
+                if (badgeFeature) {
+                  customBadge = badgeFeature.replace(/^badge:\s*/i, '').trim();
+                }
+                displayFeatures = p.features.filter((f: string) =>
+                  typeof f === 'string' &&
+                  !f.toLowerCase().startsWith('investment:') &&
+                  !f.toLowerCase().startsWith('original_price:') &&
+                  !f.toLowerCase().startsWith('discount:') &&
+                  !f.toLowerCase().startsWith('badge:')
+                );
               }
               
               return {
-                tag,
+                tag: customBadge || tag,
                 investmentRange,
+                originalPrice,
+                discountBadge,
+                customBadge,
                 name: p.name,
                 price: p.price,
                 per: `${p.durationDays} Days`,
-                popular: isPro,
+                popular: isPro || Boolean(customBadge && customBadge.toLowerCase().includes('seller')),
                 features: displayFeatures,
                 productType,
               };
@@ -1274,11 +1299,33 @@ export default function GrowffiLanding() {
                         padding: '36px 28px',
                       }}
                     >
-                      {plan.popular && <div className="popular-badge">Most Popular</div>}
+                      {plan.popular && <div className="popular-badge">{plan.customBadge || 'Most Popular'}</div>}
+                      {!plan.popular && plan.customBadge && <div className="popular-badge">{plan.customBadge}</div>}
                       
                       <div className="pricing-name" style={{ fontSize: '22px', fontWeight: 800, color: '#0f172a', marginBottom: '14px', letterSpacing: '-0.5px' }}>
                         {plan.name}
                       </div>
+
+                      {plan.originalPrice && (
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '16px', fontWeight: 600, color: '#94a3b8', textDecoration: 'line-through' }}>
+                            ₹{Number(plan.originalPrice).toLocaleString()}
+                          </span>
+                          {plan.discountBadge && (
+                            <span style={{
+                              background: 'linear-gradient(135deg, #dc2626, #ef4444)',
+                              color: '#ffffff',
+                              fontSize: '11px',
+                              fontWeight: 800,
+                              padding: '3px 9px',
+                              borderRadius: '9999px',
+                              letterSpacing: '0.4px',
+                            }}>
+                              {plan.discountBadge}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       <div className="pricing-amount" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '4px', marginBottom: plan.investmentRange ? '14px' : '20px' }}>
                         <span className="pricing-currency" style={{ fontSize: '20px', fontWeight: 700, color: '#1252AB' }}>₹</span>
