@@ -43,6 +43,7 @@ export default function ClientDetailsPage() {
   // Form State
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [mobile, setMobile] = useState('');
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
   const [zerodhaClientId, setZerodhaClientId] = useState('');
@@ -226,6 +227,7 @@ export default function ClientDetailsPage() {
           const c = res.client;
           setName(c.user?.name || c.name || '');
           setEmail(c.user?.email || c.email || '');
+          setMobile(c.user?.mobile || c.mobile || '');
           setUserId(c.user?.userId || c.userId || '');
           try {
             const passRes = await api.get(`/api/clients/${id}/reveal-password`);
@@ -415,6 +417,7 @@ export default function ClientDetailsPage() {
       const success = await updateClient(id, {
         name,
         email,
+        mobile,
         userId,
         password,
         zerodhaClientId,
@@ -1097,9 +1100,14 @@ export default function ClientDetailsPage() {
               <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-heading)', fontFamily: 'var(--font-title)', marginBottom: '2px' }}>
                 {name || 'Client Profile'}
               </h3>
-              <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '10px', wordBreak: 'break-all' }}>
+              <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: mobile ? '4px' : '10px', wordBreak: 'break-all' }}>
                 {email || 'No email configured'}
               </p>
+              {mobile && (
+                <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '10px' }}>
+                  📱 {mobile}
+                </p>
+              )}
               
               <div style={{ width: '100%', height: '1px', backgroundColor: 'var(--border-light)', marginBottom: '18px' }} />
 
@@ -1271,6 +1279,20 @@ export default function ClientDetailsPage() {
                       required 
                       value={email} 
                       onChange={(e) => setEmail(e.target.value)} 
+                      className="premium-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Mobile Number</label>
+                  <div className="premium-input-wrapper">
+                    <User size={15} className="premium-input-icon" />
+                    <input 
+                      type="tel" 
+                      value={mobile} 
+                      onChange={(e) => setMobile(e.target.value)} 
+                      placeholder="10-digit Mobile Number"
                       className="premium-input"
                     />
                   </div>
