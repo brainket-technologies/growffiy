@@ -1813,29 +1813,6 @@ export default function StrategiesPage() {
                           <option value="Low = Close">Low = Close</option>
                         </select>
                       </div>
-                      {(formData.basicInfo as any).startCandleIndex && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <label style={{ fontSize: '11px', fontWeight: 600 }}>Candle Number</label>
-                          <select
-                            value={String((formData.basicInfo as any).startCandleIndex)}
-                            onChange={(e) => {
-                              const val = e.target.value ? Number(e.target.value) : undefined;
-                              setFormData({
-                                ...formData,
-                                basicInfo: { ...formData.basicInfo, ...(val ? { startCandleIndex: val } : { startCandleIndex: undefined }) } as any
-                              });
-                            }}
-                            style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'transparent', color: 'var(--text-primary)', outline: 'none', cursor: 'pointer' }}
-                          >
-                            <option value="1">1st Candle</option>
-                            <option value="2">2nd Candle</option>
-                            <option value="3">3rd Candle</option>
-                            <option value="4">4th Candle</option>
-                            <option value="5">5th Candle</option>
-                            <option value="6">6th Candle</option>
-                          </select>
-                        </div>
-                      )}
                     </div>
                   </div>
 
